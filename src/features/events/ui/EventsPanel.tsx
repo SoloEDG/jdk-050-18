@@ -1,17 +1,20 @@
 import { Filter as FilterIcon, Flag, Crosshair } from 'lucide-react';
 import { useState } from 'react';
-import type { Detection, Mark } from '../../../shared/types';
+import type { Detection, Mark, OverlapVerdict } from '../../../shared/types';
 import { chargeLabels, type Filter } from '../model/filters';
+import { OverlapVerdictCard } from '../../overlap/ui/OverlapVerdictCard';
 
 interface Props {
   events: Detection[]; total: number; chosen: Detection | undefined; filter: Filter; paused: boolean; marks: Mark[];
+  verdict: OverlapVerdict | null;
   change: (value: Filter) => void; select: (id: string) => void; mark: (text: string) => void; removeMark: (id: string) => void;
 }
 
-export function EventsPanel({ events, total, chosen, filter, paused, marks, change, select, mark, removeMark }: Props) {
+export function EventsPanel({ events, total, chosen, filter, paused, marks, verdict, change, select, mark, removeMark }: Props) {
   const [text, setText] = useState('');
   return <section className="section events" aria-label="事件筛选">
     <h2><FilterIcon size={17}/> 事件筛选 <span className="badge mono" data-testid="event-counter">{events.length} / {total}</span></h2>
+    <OverlapVerdictCard verdict={verdict} />
     <label className="line-field"><span>电荷类别</span><select aria-label="电荷类别" value={filter.charge} onChange={e => change({ ...filter, charge: e.target.value as Filter['charge'] })}><option value="all">全部事件</option>{Object.entries(chargeLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
     <label className="range-label"><span>最低置信度 <output>{Math.round(filter.minimum * 100)}%</output></span><input aria-label="最低置信度" type="range" min={0} max={1} step=".01" value={filter.minimum} onChange={e => change({ ...filter, minimum: +e.target.value })}/></label>
     <label className="check"><input type="checkbox" checked={filter.overlaps} onChange={e => change({ ...filter, overlaps: e.target.checked })}/> 仅含重叠观测</label>
